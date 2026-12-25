@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PostController;
@@ -15,6 +15,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->can('update', 'post')->name('posts.edit');
     Route::put('/posts/{post}', [PostController::class, 'update'])->can('update', 'post')->name('posts.update');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->can('delete', 'post')->name('posts.destroy');
+    Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->name('comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->can('delete', 'comment')->name('comments.destroy');
 });
 
 Route::middleware('guest')->group(function () {
