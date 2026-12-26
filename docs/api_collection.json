@@ -1,0 +1,31 @@
+{
+  "info": { "name": "Blog API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "post_id", "value": "1" },
+    { "key": "comment_id", "value": "1" }
+  ],
+  "item": [
+    { "name": "01 Register", "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{base}}/auth/register", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "name", "value": "New User" }, { "key": "email", "value": "new@example.com" }, { "key": "password", "value": "password123" }, { "key": "password_confirmation", "value": "password123" }] } } },
+    { "name": "02 Login author", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"] } }], "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{base}}/auth/login", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "email", "value": "author@example.com" }, { "key": "password", "value": "password" }] } } },
+    { "name": "03 Me", "request": { "method": "GET", "url": "{{base}}/auth/me" } },
+    { "name": "04 Categories", "request": { "method": "GET", "url": "{{base}}/categories" } },
+    { "name": "05 Posts with search", "request": { "method": "GET", "url": "{{base}}/posts?search=sample&category=technology" } },
+    { "name": "06 One post", "request": { "method": "GET", "url": "{{base}}/posts/1" } },
+    { "name": "07 Create post (201)", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('post_id', pm.response.json().data.id);"] } }], "request": { "method": "POST", "url": "{{base}}/posts", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "title", "value": "API post" }, { "key": "category_id", "value": "1" }, { "key": "body", "value": "Created from Postman" }, { "key": "status", "value": "published" }] } } },
+    { "name": "08 Update post", "request": { "method": "PATCH", "url": "{{base}}/posts/{{post_id}}", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "title", "value": "Updated title" }] } } },
+    { "name": "09 Add comment (201)", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('comment_id', pm.response.json().data.id);"] } }], "request": { "method": "POST", "url": "{{base}}/posts/{{post_id}}/comments", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "body", "value": "Nice one" }] } } },
+    { "name": "10 Delete comment", "request": { "method": "DELETE", "url": "{{base}}/comments/{{comment_id}}" } },
+    { "name": "11 No token (401)", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{base}}/auth/me" } },
+    { "name": "12 Validation (422)", "request": { "method": "POST", "url": "{{base}}/posts" } },
+    { "name": "13 Not found (404)", "request": { "method": "GET", "url": "{{base}}/posts/9999" } },
+    { "name": "14 Login reader", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"] } }], "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{base}}/auth/login", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "email", "value": "reader@example.com" }, { "key": "password", "value": "password" }] } } },
+    { "name": "15 Edit another user's post (403)", "request": { "method": "PATCH", "url": "{{base}}/posts/{{post_id}}", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "title", "value": "Not mine" }] } } },
+    { "name": "16 Login author again", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"] } }], "request": { "auth": { "type": "noauth" }, "method": "POST", "url": "{{base}}/auth/login", "body": { "mode": "urlencoded", "urlencoded": [{ "key": "email", "value": "author@example.com" }, { "key": "password", "value": "password" }] } } },
+    { "name": "17 Delete post", "request": { "method": "DELETE", "url": "{{base}}/posts/{{post_id}}" } },
+    { "name": "18 Refresh token", "event": [{ "listen": "test", "script": { "exec": ["pm.collectionVariables.set('token', pm.response.json().access_token);"] } }], "request": { "method": "POST", "url": "{{base}}/auth/refresh" } },
+    { "name": "19 Logout", "request": { "method": "POST", "url": "{{base}}/auth/logout" } }
+  ]
+}
